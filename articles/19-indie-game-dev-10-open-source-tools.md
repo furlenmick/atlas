@@ -4,7 +4,7 @@ title: "独立游戏开发 10 款开源工具详解：引擎、AI、美术、3D�
 category: "创作与内容"
 tags: ["独立游戏", "开源工具", "Godot", "Blender", "AI", "游戏开发"]
 pinned: false
-cover_key: indie-game-dev-10-tools
+cover_key: indie-game-dev-10-tools-cover
 summary: "10 款开源工具一次讲清：Godot 和 Ren'Py 做游戏本体，Stable Baselines3 和 ML-Agents 训练智能 NPC，ComfyUI、TripoSR、Blender 出美术和 3D，OpenVoice、Whisper、RVC 做配音和语音——每款都按定位、能干什么、适合谁、最短上手路径写，文末拼成一条一个人能走通的开发流水线。"
 source_note: "来源：10 个开源项目的 GitHub 仓库与官方文档（链接见文中各节），2026-12-01 核对。本文是按仓库 README 与官方文档用自己的话重写的学习笔记，不是任何一处原文的翻译；版本号与实时星数未收录，只写仓库里能核对到的事实。"
 updated_at: "2026-12-01T09:00:00.000Z"
