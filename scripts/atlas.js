@@ -77,7 +77,7 @@
     // Homepage has no scroll progress bar (detail pages keep theirs).
     stopProgressLoop();
     if (progressEl) progressEl.style.display = 'none';
-    var html = '<div class="home-top"><div class="home-hero" id="homeHero"><h1>Atlas</h1><p class="tagline">我的个人知识库 — 流程、工具和踩过的坑，都沉淀在这里。</p><div class="rule" aria-hidden="true"></div></div></div>'
+    var html = '<div class="home-top"><div class="home-hero" id="homeHero"><p class="hero-eyebrow">PERSONAL KNOWLEDGE BASE</p><h1>Atlas</h1><p class="tagline">我的个人知识库 — 流程、工具和踩过的坑，都沉淀在这里。</p><div class="rule" aria-hidden="true"></div></div></div>'
       + '<header class="home-head"><div class="home-head-in"><div class="search-row">'
       + '<div class="search-wrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
       + '<label class="sr" for="kb-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">搜索知识库</label>'
@@ -111,19 +111,21 @@
     var html = '';
     if (!filtering) {
       html += '<p class="overview-line">共 ' + total + ' 篇 · ' + CATORDER.length + ' 个分类 · 搜标题、摘要、标签和正文都能找到</p>';
-      html += '<section aria-label="按分类浏览" style="margin-top:0"><div class="cat-grid">' + CATORDER.map(function (c) {
+      html += '<section aria-label="按分类浏览" style="margin-top:0"><div class="cat-grid">' + CATORDER.map(function (c, ci) {
         var list = ARTICLES.filter(function (a) { return a.category === c; });
         var latest = list[0];
-        return '<button type="button" class="cat-card" data-cat="' + esc(c) + '"><span class="row"><span class="name">' + esc(c) + '</span><span class="cnt">' + list.length + ' 篇</span></span>'
+        return '<button type="button" class="cat-card" data-cat="' + esc(c) + '"><span class="cat-idx">' + String(ci + 1).padStart(2, '0') + '</span><span class="row"><span class="name">' + esc(c) + '</span><span class="cnt">' + list.length + ' 篇</span></span>'
           + (latest ? '<span class="latest">最新：' + esc(latest.title) + '</span>' : '') + '</button>';
       }).join('') + '</div></section>';
       if (pinned.length) {
         html += '<section class="pinned-sec" aria-label="置顶推荐"><h2 class="sec-h"><span class="dash" aria-hidden="true"></span>置顶推荐</h2><div class="pin-grid">'
           + pinned.map(function (a) {
-            return '<button type="button" class="pin-card" data-open="' + a.id + '"><span class="cat">' + esc(a.category) + '</span>'
+            return '<button type="button" class="pin-card" data-open="' + a.id + '">'
+              + (COVERS[a.id] ? '<img class="pin-cover" src="' + COVERS[a.id] + '" alt="" loading="lazy" />' : '')
+              + '<span class="pin-body"><span class="cat">' + esc(a.category) + '</span>'
               + '<span class="ttl">' + esc(a.title) + '</span>'
               + (a.summary ? '<span class="sum">' + esc(a.summary) + '</span>' : '')
-              + '<span class="date">更新于 ' + fmtDate(a.updated) + '</span></button>';
+              + '<span class="date">更新于 ' + fmtDate(a.updated) + '</span></span></button>';
           }).join('') + '</div></section>';
       }
     }
@@ -151,13 +153,15 @@
       html += '<div class="state-msg"><p class="big">这一格是空的</p><p class="small">没有匹配的文章，换个关键词或分类试试。</p></div>';
     } else {
       html += '<ul class="alist">' + pageList.map(function (a) {
-        return '<li><button type="button" class="acard" data-open="' + a.id + '"><span class="top"><span class="cat">' + esc(a.category) + '</span>'
+        return '<li><button type="button" class="acard" data-open="' + a.id + '">'
+          + (COVERS[a.id] ? '<img class="acard-cover" src="' + COVERS[a.id] + '" alt="" loading="lazy" />' : '')
+          + '<span class="acard-body"><span class="top"><span class="cat">' + esc(a.category) + '</span>'
           + (a.pinned ? '<span class="pin">置顶</span>' : '')
           + '<span class="date">' + fmtDate(a.updated) + '</span></span>'
           + '<h3>' + esc(a.title) + '</h3>'
           + (a.summary ? '<p class="sum">' + esc(a.summary) + '</p>' : '')
           + (a.tags.length ? '<p class="tags">' + a.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</p>' : '')
-          + '</button></li>';
+          + '</span></button></li>';
       }).join('') + '</ul>';
       // Pager always renders while the list is non-empty, even on a single
       // page (prev/next disabled there), so pagination never looks absent.
@@ -424,7 +428,7 @@
       + '<header class="art-hero"><div class="kicker">' + kickerParts.join('<span class="dot" aria-hidden="true"></span>') + '</div>'
       + '<h1 class="art-title">' + esc(a.title) + '</h1>'
       + (a.summary ? '<p class="art-summary">' + esc(a.summary) + '</p>' : '')
-      + (a.tags.length ? '<p style="margin:0"><span class="tag-pill">' + a.tags.map(function (t, i) { return (i > 0 ? '<span class="sep" aria-hidden="true">·</span>' : '') + '<span class="tg">' + esc(t) + '</span>'; }).join('') + '</span></p>' : '')
+      + (a.tags.length ? '<p class="tag-chips">' + a.tags.map(function (t) { return '<span class="tag-chip">' + esc(t) + '</span>'; }).join('') + '</p>' : '')
       + '<div class="art-meta"><span>更新于 ' + fmtDate(a.updated) + '</span><span>全文约 ' + chars.toLocaleString() + ' 字 · 阅读约 ' + minutes + ' 分钟</span></div>'
       + coverFig
       + '</header>'
