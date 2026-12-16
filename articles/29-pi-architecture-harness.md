@@ -6,7 +6,7 @@ tags: ["Pi", "Agent Harness", "Coding Agent", "AgentSession", "架构设计", "D
 pinned: false
 cover_key: pi-01-cover
 summary: "Pi 不是一个 Agent Loop，而是一整套系统：模型接入、Agent 执行、工具、上下文、会话、用户交互都要有人管。这篇是 A Agent by CAT 基于 Pi 1.8 源码写的架构走读（原文两万多字、约 66 分钟阅读），重点在 Coding Agent，尤其 AgentSession。全文分四块：Coding Agent 主链（pi-ai / pi-agent-core / pi-coding-agent 三个包）、五个配套能力包（pi-tui、pi-mcp、pi-codemode、pi-schema、pi-telemetry）、一条独立的 Durable Harness 路线（长任务、断点恢复、远程执行）、以及测试与 Evals 体系。本文按十章结构整理成学习笔记，保留架构、模块职责、流程和关键设计决策；版本与数字按作者口径标注，未经独立核实。"
-source_note: "来源：A Agent by CAT（@jasonbuildai）X Article《一文读懂 Pi 架构设计：从零理解一个 Agent Harness》，2026-12-16，https://x.com/jasonbuildai/status/2133065206184173833 。这是作者对 Pi 1.8 / v1.8.0 源码的阅读与解读，不是 Pi 官方文档；版本与发布时间按作者说法（2026 年 12 月初）。文中 Evals 的 Lift 数字（80%→95%、+15%）原文明确标注为示意，不是 Pi 的实测结果。原文 19 张图已收录 18 张（含封面）；第 2 章 Coding Agent 总览图的直链全部 404（疑似 media ID 抄录有误），这一张在正文用文字和表格描述，未用替代图冒充，待重开原文取图后补齐。"
+source_note: "来源：A Agent by CAT（@jasonbuildai）X Article《一文读懂 Pi 架构设计：从零理解一个 Agent Harness》，2026-12-16，https://x.com/jasonbuildai/status/2133065206184173833 。这是作者对 Pi 1.8 / v1.8.0 源码的阅读与解读，不是 Pi 官方文档；版本与发布时间按作者说法（2026 年 12 月初）。文中 Evals 的 Lift 数字（80%→95%、+15%）原文明确标注为示意，不是 Pi 的实测结果。原文 19 张图（含封面）已全部收录。"
 updated_at: "2026-12-17T01:08:00.000Z"
 ---
 
@@ -48,7 +48,9 @@ Pi 1.8 的整体结构就是上面四块，作者给的学习优先级很明确�
 - **pi-agent-core** 驱动 Agent 持续执行——循环、状态、工具调度、事件、队列。
 - **pi-coding-agent** 把模型、工具、上下文、会话组装成产品——系统提示词、文件工具、会话持久化都在这层。
 
-原文这一章开头有一张 Coding Agent 架构总览图，同样没能下载；下面六步流程和两条路径就是那张图讲的事。
+原文第 2 章开头的总览图把主链画成三层：最上面是用户 / 宿主应用入口（Interactive、Print / JSON、RPC、TypeScript SDK 多种运行模式复用同一套 AgentSession），往下依次是 pi-coding-agent 产品层、pi-agent-core 通用 Agent Runtime、pi-ai 模型接入层。
+
+![Pi Coding Agent 主链路总览：用户入口之下，pi-coding-agent 产品层、pi-agent-core 通用 Runtime、pi-ai 模型接入层三层分工](kbimg:pi-03-coding-agent-overview.jpg)
 
 ### 主链六步流程
 
@@ -352,4 +354,4 @@ report.ts 的打分是 0–1，**只有 1 分算通过，0.8 不算**。判定�
 - **作者自己说了学习取舍。** 他在回复里表示 Durable 和 Eval 部分可以先跳过，那两块有更好的学习项目（他点了 codex、loopx durable 的名）。本文第 8、9 章按原文结构保留，但优先级按作者建议：主链和 AgentSession 先行。
 - **压缩的 token 估算有个已知坑。** 有读者质疑字符数 ÷ 4 会低估长中文会话的 token；作者回复：真实用量以模型上一条回复的实际计数为基线，只有新增消息用字符数 ÷ 4 估算，长中文确实可能引发「失败 → 压缩 → 重试」的循环。用这套方案处理中文长会话时要预留余量。
 - **原文没有价格和商业信息**，也没有 Pi 的实际使用成本数据；文中数字（三个主包、五个配套包、六个文件、约 1 秒批量落盘、0–1 打分满分才过）是架构参数，不是效果承诺。
-- **原文 19 张图收录了 18 张**（含封面）。第 2 章 Coding Agent 总览图的直链全部 404，疑似 media ID 抄录有误；这一张的内容已在正文用表格和文字描述，未用替代图冒充，待重开原文取图后补齐。
+- **原文 19 张图已全部收录**（含封面）。
